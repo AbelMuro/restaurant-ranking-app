@@ -14,13 +14,13 @@ function DisplayDraggedItem() {
 
     if(!isDragging) return null;
 
-    const {try: tryRest, rank, name, category, city} = item;
+    const {rank, name, category, city} = item;
 
 
     return (
         <div className={styles.container} style={{left: currentOffset?.x, top: currentOffset?.y}}>
             <article className={styles.restaurant}>
-                {!tryRest && 
+                {rank !== null && 
                     <p className={styles.restaurant_number}>
                         <span >{rank}</span>
                     </p>}

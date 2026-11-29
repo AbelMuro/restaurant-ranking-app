@@ -12,15 +12,15 @@ type Item = {
     rank: number
 }
 
-function Restaurants({id, latitude, longitude, name, city, country, category, rank, try : tryRest} : Restaurant ) {
+function Restaurants({id, latitude, longitude, name, city, country, category, rank} : Restaurant ) {
     const dispatch = useTypedDispatch();    
     const [{isDragging}, drag, preview] = useDrag({
         type: 'restaurant',
         item: () => ({
-            id, rank, latitude, longitude, name, city, country, category, try: tryRest
+            id, rank, latitude, longitude, name, city, country, category
         }),
         canDrag: () => {
-            return !tryRest;
+            return rank !== null;
         },
         isDragging: (monitor) => {
             const itemBeingDragged = monitor.getItem();
@@ -83,14 +83,14 @@ function Restaurants({id, latitude, longitude, name, city, country, category, ra
 
 
     return(
-        <RightClickMenu restaurantId={id}>
+        <RightClickMenu restaurantId={id} rank={rank}>
             <article 
                 className={styles.restaurant} 
                 onClick={handleClick}
                 style={isDragging ? {opacity: 0, ...handleSelectedStyles()} : {opacity: 1, ...handleSelectedStyles()}}
                 ref={(ref) => {drag(drop(ref))}}
                 >
-                {!tryRest && 
+                {rank !== null && 
                     <p className={styles.restaurant_number} style={handleDescendingColor()}>
                         <span style={handleSelectedNumberStyles()}>{rank}</span>
                     </p>}

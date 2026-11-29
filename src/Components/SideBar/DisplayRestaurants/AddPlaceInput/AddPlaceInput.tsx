@@ -2,6 +2,7 @@ import React, {useState, ChangeEvent, useDeferredValue, useEffect, useRef} from 
 import {motion} from 'framer-motion';
 import { useTypedSelector, useTypedDispatch } from '~/Store';
 import { ChangeTheme } from '~/Common/Functions';
+import { Restaurants } from '~/Common/Types';
 import * as styles from './styles.module.css';
 
 function AddPlaceInput() {
@@ -10,6 +11,9 @@ function AddPlaceInput() {
     const theme = useTypedSelector<string>(state => state.theme.theme);
     const open = useTypedSelector<boolean>(state => state.map.open);
     const currentLocation = useTypedSelector<{latitude: number, longitude: number}>(state => state.map.center);
+    const allRestaurants = useTypedSelector<Restaurants>(state => {
+        return [...state.restaurant.rankedRestaurants, ...state.restaurant.unRankedRestaurants];
+    })
     const dispatch = useTypedDispatch();
     const inputRef = useRef<HTMLInputElement>(null);
 
@@ -21,6 +25,13 @@ function AddPlaceInput() {
         const input = e.target as HTMLInputElement;
         const value = input.value;
         setPlace(value);
+    }
+
+    const handleClick = (e: MouseEvent) => {
+        const target = e.target as HTMLElement;
+
+        if(!target.classList.toString().includes('leaflet') && target.getAttribute('id') !== 'place-input')
+            dispatch({type: 'DISPLAY_INPUT'});
     }
 
     useEffect(() => {
@@ -45,6 +56,7 @@ function AddPlaceInput() {
                     const lat = properties.lat;
                     const lon = properties.lon;
 
+                    if(allRestaurants.some((restaurant) => restaurant.latitude === lat && restaurant.longitude === lon)) return;
                     dispatch({type: 'CLEAR_TEMP_MARKERS'});
                     dispatch({type: 'CREATE_TEMP_MARKER', payload: {longitude: lon, latitude: lat, name, city, country, category: country}});                       
                 })   
@@ -73,8 +85,19 @@ function AddPlaceInput() {
             inputRef.current.focus();
     }, [open])
 
+    useEffect(() => {
+        if(open)
+            document.addEventListener('click', handleClick, {});
+        else
+            document.removeEventListener('click', handleClick);
+
+        return () => {
+            document.removeEventListener('click', handleClick);
+        }
+    }, [open])
+
     return open && (
-        <motion.form className={styles.container}>
+        <motion.form className={styles.container} id='place-input'>
             <label className={ChangeTheme(styles, 'title', theme)}>
                 Enter Restaurant:
             </label>

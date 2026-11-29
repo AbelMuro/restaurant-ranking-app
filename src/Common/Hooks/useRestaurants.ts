@@ -1,14 +1,14 @@
 import {useState, useEffect, Dispatch, SetStateAction} from 'react';
 import {useTypedSelector} from '~/Store';
-import {Restaurants} from '~/Common/Types';
+import {Restaurants, Markers} from '~/Common/Types';
 
-export default function useRestaurants(allRestaurants : Restaurants) : [Restaurants, Dispatch<SetStateAction<Restaurants>>]{
-    const [displayRestaurants, setDisplayRestaurants] = useState<Restaurants>(allRestaurants);
+export default function useRestaurants<T>(allRestaurants : T) : [T, Dispatch<SetStateAction<T>>]{
+    const [displayRestaurants, setDisplayRestaurants] = useState<T>(allRestaurants);
     const search = useTypedSelector<string>(state => state.search.search);
     const category = useTypedSelector<string>(state => state.restaurant.selectedCategory);
 
 
-    const filterSearch = (restaurants: Restaurants) : Restaurants => {
+    const filterSearch = (restaurants: T) : T => {
         return restaurants.filter((restaurant) => {
             const name = restaurant.name.toLowerCase().replaceAll(/[^a-zA-Z]/g, '');
             const city = restaurant.city.toLowerCase();
@@ -18,7 +18,7 @@ export default function useRestaurants(allRestaurants : Restaurants) : [Restaura
         });
     }
 
-    const filterCategory = (restaurants: Restaurants) => {
+    const filterCategory = (restaurants: T) => {
         return restaurants.filter((restaurant) => {
             return restaurant.category === category
         });
@@ -32,7 +32,7 @@ export default function useRestaurants(allRestaurants : Restaurants) : [Restaura
                 return setDisplayRestaurants(filterCategory(allRestaurants));
         };
     
-        let filteredRestaurants : Restaurants = [];
+        let filteredRestaurants : T = [];
         
         if(category === 'All')
             filteredRestaurants = filterSearch(allRestaurants);
@@ -50,7 +50,7 @@ export default function useRestaurants(allRestaurants : Restaurants) : [Restaura
                 return setDisplayRestaurants(filterSearch(allRestaurants));
         }
 
-        let restaurants : Restaurants = [];
+        let restaurants = [];
         if(!search)
             restaurants = filterCategory(allRestaurants);
         else

@@ -1,7 +1,7 @@
 import React, {memo} from 'react';
 import {useRestaurants} from '~/Common/Hooks';
 import { useTypedSelector, useTypedDispatch } from '~/Store';
-import {Restaurant, Restaurants, Coordinates} from '~/Common/Types';
+import {Restaurant, Restaurants, Coordinates, Markers, Marker as MarkerType} from '~/Common/Types';
 import { MapContainer, TileLayer, Marker, Popup, Tooltip } from 'react-leaflet';
 import {v4 as uuid} from 'uuid';
 import ReCenterMap from './ReCenterMap';
@@ -70,13 +70,13 @@ const countryToNationality : Record<string, string> = {
 function Map() {
     const latitude = useTypedSelector<number>(state => state.map.center.latitude);
     const longitude = useTypedSelector<number>(state => state.map.center.longitude);
-    const tempMarkers = useTypedSelector<Restaurants>(state => state.map.markers.temp);
-    const savedMarkers = useTypedSelector<Restaurants>(state => state.map.markers.saved);
+    const tempMarkers = useTypedSelector<Markers>(state => state.map.markers.temp);
+    const savedMarkers = useTypedSelector<Markers>(state => state.map.markers.saved);
     const selectedMarker = useTypedSelector<Coordinates>(state => state.restaurant.selectedRestaurant);
     const dispatch = useTypedDispatch();
-    const [displayMarkers] = useRestaurants(savedMarkers);    
+    const [displayMarkers] = useRestaurants<Markers>(savedMarkers);    
 
-    const createSavedMarker = (restaurant: Restaurant) => {
+    const createSavedMarker = (restaurant: MarkerType) => {
         const latitude = restaurant.latitude;
         const longitude = restaurant.longitude;
         const name = restaurant.name;
@@ -84,10 +84,9 @@ function Map() {
         const country = restaurant.country;
         const category = restaurant.category;
         const id = uuid();
-        const tryRest = true;
         const rank = null;
-        dispatch({type: 'CREATE_SAVED_MARKER', payload: {latitude, longitude, name, city, country, category, try: tryRest, rank, id}});
-        dispatch({type: 'UPDATE_ALL_RESTAURANTS', payload: {latitude, longitude, name, city, country, category, try: tryRest, rank, id}});
+        dispatch({type: 'CREATE_SAVED_MARKER', payload: {latitude, longitude, name, city, country, category, rank, id}});
+        dispatch({type: 'UPDATE_UNRANKED_RESTAURANTS', payload: {latitude, longitude, name, city, country, category, rank, id}});
         dispatch({type: 'CLEAR_TEMP_MARKERS'});
     }
 
@@ -110,16 +109,12 @@ function Map() {
                         const city = marker.city;
                         const country = marker.country;
                         const countrySynonym = countryToNationality[country];
-                        const tryRest = false;
-                        const rank = Infinity;
-                        const id = marker.id;
                 
                         return (
                             <Marker 
                                 position={[latitude, longitude]} 
                                 eventHandlers={{
-                                    click: () => createSavedMarker({latitude, longitude, name, city, country, category: countrySynonym, try: tryRest, rank, id}),
-                                    mouseover: () => {}
+                                    click: () => createSavedMarker({latitude, longitude, name, city, country, category: countrySynonym}),
                                 }}
                                 icon={new Icon({
                                     iconUrl: selectMarker('temp', latitude, longitude),

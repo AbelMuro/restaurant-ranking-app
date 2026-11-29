@@ -18,7 +18,7 @@ const config = getPersistConfig({
     key: 'root',
     storage,
     rootReducer: Reducer,
-    whitelist: ['map.center', 'map.markers.saved', 'restaurant.allRestaurants']
+    whitelist: ['map.center', 'map.markers.saved', 'restaurant.rankedRestaurants', 'restaurant.unRankedRestaurants']
 });  
 
 const persistedReducer = persistReducer(config, Reducer);

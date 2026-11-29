@@ -1,3 +1,3 @@
-import { Restaurant, Restaurants, Coordinates } from "./Types";
+import { Restaurant, Restaurants, Coordinates, Marker, Markers } from "./Types";
 
-export {Restaurant, Restaurants, Coordinates}
+export {Restaurant, Restaurants, Coordinates, Marker, Markers}

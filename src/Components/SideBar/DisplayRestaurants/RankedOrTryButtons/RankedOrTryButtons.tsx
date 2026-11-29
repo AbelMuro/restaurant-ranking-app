@@ -12,7 +12,8 @@ type Props = {
 
 function RankedOrTryButtons({option, setOption} : Props) {
     const theme = useTypedSelector<string>(state => state.theme.theme);
-    const allRestaurants = useTypedSelector<Restaurants>(state => state.restaurant.allRestaurants);
+    const rankedRestaurants = useTypedSelector<Restaurants>(state => state.restaurant.rankedRestaurants);
+    const unRankedRestaurants = useTypedSelector<Restaurants>(state => state.restaurant.unRankedRestaurants);
 
     const handleOption = (option: string) => {
         setOption(option);
@@ -25,34 +26,20 @@ function RankedOrTryButtons({option, setOption} : Props) {
             return {};
     }
 
-    const ranked = useMemo(() => {
-        return allRestaurants.reduce((acc, restaurant) => {
-            const rank = restaurant.rank;
-            return rank !== null ? acc + 1 : acc;
-        }, 0)   
-    }, [allRestaurants]);
-
-    const tryRest = useMemo(() => {
-        return allRestaurants.reduce((acc, restaurant) => {
-            const tryRest = restaurant.try;
-            return tryRest ? acc + 1 : acc;
-        }, 0)
-    }, [allRestaurants])
-
     return(
         <motion.div className={styles.container} layout>
             <button className={ChangeTheme(styles, 'button', theme)} onClick={() => handleOption('ranked')}>
                 <span style={handleSelectedStyles('ranked')}>
                     Ranked
                 </span> &nbsp;
-                {ranked}
+                {rankedRestaurants.length}
                 {option === 'ranked' && <motion.div layoutId='underline' className={styles.underline}/>}
             </button>
             <button className={ChangeTheme(styles, 'button', theme)} onClick={() => handleOption('want to try')}>
                 <span style={handleSelectedStyles('want to try')}>
                     Want to try
                 </span> &nbsp;
-                    {tryRest}
+                    {unRankedRestaurants.length}
                 {option === 'want to try' && <motion.div layoutId='underline' className={styles.underline}/>}
             </button>
             <hr/>

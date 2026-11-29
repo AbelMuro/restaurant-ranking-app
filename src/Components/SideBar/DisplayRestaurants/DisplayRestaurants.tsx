@@ -2,7 +2,7 @@ import React, {useState, useMemo} from 'react';
 import {motion} from 'framer-motion';
 import { useTypedSelector } from '~/Store';
 import {useRestaurants} from '~/Common/Hooks';
-import { Restaurant as RestaurantType, Restaurants } from '~/Common/Types';
+import { Restaurant as RestaurantType, Restaurants , Markers, Marker} from '~/Common/Types';
 import RankedOrTryButtons from './RankedOrTryButtons';
 import AddPlaceInput from './AddPlaceInput';
 import Categories from './Categories';
@@ -14,22 +14,17 @@ import * as styles from './styles.module.css';
 
 function DisplayRestaurants() {
     const [option, setOption] = useState<string>('ranked');
-    const allRestaurants = useTypedSelector(state => state.restaurant.allRestaurants);
-    const [displayRestaurants] = useRestaurants(allRestaurants);
+    const unRankedRestaurants = useTypedSelector<Restaurants>(state => state.restaurant.unRankedRestaurants);
+    const rankedRestaurants = useTypedSelector<Restaurants>(state => state.restaurant.rankedRestaurants);
 
     const currentRestaurants : Restaurants = useMemo(() => {
-        if(option === 'ranked'){
-            return displayRestaurants.filter((restaurant : RestaurantType) => {
-                return restaurant.rank !== null;
-            });            
-        }
+        if(option === 'ranked')
+            return rankedRestaurants;      
 
-        else{
-            return displayRestaurants.filter((restaurant: RestaurantType) => {
-                return restaurant.try; 
-            })
-        }
-    }, [option, displayRestaurants]);
+        else
+            return unRankedRestaurants;
+        
+    }, [option, rankedRestaurants, unRankedRestaurants]);
 
     return (
         <motion.section className={styles.container} layout>
@@ -38,8 +33,7 @@ function DisplayRestaurants() {
             <AddPlaceInput/>
             <DndProvider backend={HTML5Backend}>
                 {currentRestaurants.map((restaurant, i) => {
-                    const key = `${restaurant.id} ${restaurant.rank}`
-
+                    const key = `${restaurant.id} ${restaurant.rank}`;
                     return (
                         <Restaurant {...restaurant} key={key}/>
                     )

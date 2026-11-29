@@ -1,5 +1,5 @@
 import {createReducer, createAction, PayloadAction} from '@reduxjs/toolkit';
-import {Restaurant, Restaurants} from '~/Common/Types';
+import { Markers, Marker} from '~/Common/Types';
 
 type InitialState = {
     center: {
@@ -7,8 +7,8 @@ type InitialState = {
         longitude: number,        
     }
     markers: {
-        temp: Restaurants,
-        saved: Restaurants,
+        temp: Markers,
+        saved: Markers,
     },
     open: boolean
 }
@@ -30,13 +30,13 @@ const initialState : InitialState = {
     open: false,
 }
 
-type MarkerAction = Restaurant;
 
 const updateCenter = createAction<Coordinates>('UPDATE_CENTER');
-const createSavedMarker = createAction<MarkerAction>('CREATE_SAVED_MARKER');
+const createSavedMarker = createAction<Marker>('CREATE_SAVED_MARKER');
 const clearSavedMarkers = createAction('CLEAR_SAVED_MARKERS');
-const createTempMarker = createAction<MarkerAction>('CREATE_TEMP_MARKER');
+const createTempMarker = createAction<Marker>('CREATE_TEMP_MARKER');
 const clearTempMarkers = createAction('CLEAR_TEMP_MARKERS');
+const deleteSavedMarker = createAction<Coordinates>('DELETE_SAVED_MARKER');
 const displayInput = createAction('DISPLAY_INPUT');
 
 const MapReducer = createReducer(initialState, (builder) => {
@@ -47,7 +47,7 @@ const MapReducer = createReducer(initialState, (builder) => {
                 longitude: action.payload.longitude,
             };
         })
-        .addCase(createSavedMarker, (state, action: PayloadAction<MarkerAction>) => {
+        .addCase(createSavedMarker, (state, action: PayloadAction<Marker>) => {
             const latitude = action.payload.latitude;
             const longitude = action.payload.longitude;
             const name = action.payload.name;
@@ -57,7 +57,7 @@ const MapReducer = createReducer(initialState, (builder) => {
 
             state.markers.saved.push({latitude, longitude, name, city, country, category});
         })
-        .addCase(createTempMarker, (state, action: PayloadAction<MarkerAction>) => {
+        .addCase(createTempMarker, (state, action: PayloadAction<Marker>) => {
             const latitude = action.payload.latitude;
             const longitude = action.payload.longitude;
             const name = action.payload.name;
@@ -75,6 +75,13 @@ const MapReducer = createReducer(initialState, (builder) => {
         })
         .addCase(clearSavedMarkers, (state) => {
             state.markers.saved = [];
+        })
+        .addCase(deleteSavedMarker, (state, action: PayloadAction<Coordinates>) => {
+            const lat = action.payload.latitude;
+            const long = action.payload.longitude;
+            const newSavedMarkers = state.markers.saved.filter((marker) => marker.latitude !== lat && marker.longitude !== long);
+            state.markers.saved = newSavedMarkers;
+
         })
 });
 
