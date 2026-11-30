@@ -1,4 +1,5 @@
 .container{
+    height: 74px;
     display: flex;
     flex-direction: column;
     gap: 10px;

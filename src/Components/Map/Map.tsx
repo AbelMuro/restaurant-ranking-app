@@ -90,6 +90,11 @@ function Map() {
         dispatch({type: 'CLEAR_TEMP_MARKERS'});
     }
 
+    const handleSavedMarkerClick = (latitude: number, longitude: number) => {
+        dispatch({type: 'SELECT_RESTAURANT', payload: {latitude, longitude}});
+        dispatch({type: 'UPDATE_CENTER', payload: {latitude, longitude}});
+    }
+
     const selectMarker = (typeMarker: string, latitude: number, longitude: number) => {
         if(selectedMarker.latitude === latitude && selectedMarker.longitude === longitude)
             return icons['selectedMarker'];
@@ -153,6 +158,9 @@ function Map() {
                         return (
                             <Marker 
                                 position={[latitude, longitude]}
+                                eventHandlers={{
+                                    click: () => handleSavedMarkerClick(latitude, longitude)
+                                }}
                                 icon={new Icon({
                                     iconUrl: selectMarker('saved', latitude, longitude),
                                     iconSize: [38, 95],

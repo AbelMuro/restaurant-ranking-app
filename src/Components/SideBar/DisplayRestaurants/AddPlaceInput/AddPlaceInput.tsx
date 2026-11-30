@@ -7,7 +7,7 @@ import * as styles from './styles.module.css';
 
 function AddPlaceInput() {
     const [place, setPlace] = useState<string>('');
-    const deferredPlace = useDeferredValue<string | any>(place, {timeoutMs: 1000});
+    const deferredPlace = useDeferredValue<string | any>(place);
     const theme = useTypedSelector<string>(state => state.theme.theme);
     const open = useTypedSelector<boolean>(state => state.map.open);
     const currentLocation = useTypedSelector<{latitude: number, longitude: number}>(state => state.map.center);
@@ -16,10 +16,6 @@ function AddPlaceInput() {
     })
     const dispatch = useTypedDispatch();
     const inputRef = useRef<HTMLInputElement>(null);
-
-    const handleBlur = () => {
-        dispatch({type: 'DISPLAY_INPUT'});
-    }
     
     const handleChange = (e : ChangeEvent) => {
         const input = e.target as HTMLInputElement;
@@ -29,8 +25,19 @@ function AddPlaceInput() {
 
     const handleClick = (e: MouseEvent) => {
         const target = e.target as HTMLElement;
+        const targetId = target.getAttribute('id');
 
-        if(!target.classList.toString().includes('leaflet') && target.getAttribute('id') !== 'place-input')
+        if(!target.classList.toString().includes('leaflet') && 
+            targetId !== 'place-input' &&
+            targetId !== 'input' && targetId !== 'label'
+        )
+            dispatch({type: 'DISPLAY_INPUT'});
+    }
+
+    const handleEnter = (e: KeyboardEvent) => {
+        const key = e.key;
+
+        if(key === 'Enter')
             dispatch({type: 'DISPLAY_INPUT'});
     }
 
@@ -87,18 +94,31 @@ function AddPlaceInput() {
 
     useEffect(() => {
         if(open)
-            document.addEventListener('click', handleClick, {});
+            setTimeout(() => {
+                document.addEventListener('click', handleClick);
+                document.addEventListener('keydown', handleEnter);
+            });
         else
-            document.removeEventListener('click', handleClick);
-
+            setTimeout(() => {
+                document.removeEventListener('click', handleClick);
+                document.removeEventListener('keydown', handleEnter);
+            });
         return () => {
             document.removeEventListener('click', handleClick);
+            document.removeEventListener('keydown', handleEnter);
         }
     }, [open])
 
     return open && (
-        <motion.form className={styles.container} id='place-input'>
-            <label className={ChangeTheme(styles, 'title', theme)}>
+        <motion.form 
+            className={styles.container} 
+            id='place-input' 
+            layout
+            initial={{scaleY: 0}}
+            animate={{scaleY: 1}}
+            exit={{scaleY: 0}}
+            >
+            <label className={ChangeTheme(styles, 'title', theme)} id='label'>
                 Enter Restaurant:
             </label>
             <input 
@@ -106,6 +126,7 @@ function AddPlaceInput() {
                 value={place} 
                 onChange={handleChange} 
                 className={ChangeTheme(styles, 'input', theme)}
+                id='input'
                 ref={inputRef}
                 />            
         </motion.form>

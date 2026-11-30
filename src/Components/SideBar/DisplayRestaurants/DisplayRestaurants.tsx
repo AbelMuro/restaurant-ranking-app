@@ -1,46 +1,108 @@
-import React, {useState, useMemo} from 'react';
-import {motion} from 'framer-motion';
+import React, {useState, useRef, useEffect} from 'react';
+import {motion, AnimatePresence, LayoutGroup} from 'framer-motion';
 import { useTypedSelector } from '~/Store';
-import {useRestaurants} from '~/Common/Hooks';
-import { Restaurant as RestaurantType, Restaurants , Markers, Marker} from '~/Common/Types';
+import { Restaurants} from '~/Common/Types';
 import RankedOrTryButtons from './RankedOrTryButtons';
 import AddPlaceInput from './AddPlaceInput';
 import Categories from './Categories';
 import Restaurant from './Restaurant';
 import {DndProvider} from 'react-dnd';
 import {HTML5Backend} from 'react-dnd-html5-backend';
-import DisplayDraggedItem from './DisplayDraggedItem';
+import Snapshot from './Snapshot';
 import * as styles from './styles.module.css';
 
 function DisplayRestaurants() {
     const [option, setOption] = useState<string>('ranked');
     const unRankedRestaurants = useTypedSelector<Restaurants>(state => state.restaurant.unRankedRestaurants);
     const rankedRestaurants = useTypedSelector<Restaurants>(state => state.restaurant.rankedRestaurants);
+    const allRestaurants = useRef<Restaurants>([...rankedRestaurants, ...unRankedRestaurants]);
+    const category = useTypedSelector<string>(state => state.restaurant.selectedCategory);
+    const [currentRestaurants, setCurrentRestaurants] = useState<Restaurants>([]);
+    const search = useTypedSelector<string>(state => state.search.search);
+    const skipFirstSearchRender = useRef<boolean>(true);
+    const skipFirstCategoryRender = useRef<boolean>(true);
 
-    const currentRestaurants : Restaurants = useMemo(() => {
+    const variants = {
+        hidden: {opacity: 0.9},
+        show: {
+            opacity: 1,
+            transition: {
+                staggerChildren: 0.5
+            }
+        },
+        exit: {}
+    }
+
+    useEffect(() => {
         if(option === 'ranked')
-            return rankedRestaurants;      
-
-        else
-            return unRankedRestaurants;
+            setCurrentRestaurants(rankedRestaurants);      
+        else if(option === 'want to try')
+            setCurrentRestaurants(unRankedRestaurants);
         
     }, [option, rankedRestaurants, unRankedRestaurants]);
 
+    useEffect(() => {
+        if(skipFirstSearchRender.current) {
+            skipFirstSearchRender.current = false;
+            return;
+        }
+            
+        setOption('');        
+        if(!search) return setCurrentRestaurants([]);
+
+        const lowerCaseSearch = search.toLowerCase();
+        setCurrentRestaurants(allRestaurants.current.filter((restaurant) => {
+            const name = restaurant.name.toLowerCase();
+            const city = restaurant.city.toLowerCase();
+            return (name.startsWith(lowerCaseSearch) || city.startsWith(lowerCaseSearch))
+        }))
+    }, [search])
+
+    useEffect(() => {
+        if(skipFirstCategoryRender.current){
+            skipFirstCategoryRender.current = false;
+            return;
+        }
+
+        if(category === 'All' && option === 'ranked')
+            setCurrentRestaurants(rankedRestaurants);
+        else if(category === 'All' && option === 'want to try')
+            setCurrentRestaurants(unRankedRestaurants);
+        else if(option === 'ranked')
+            setCurrentRestaurants(rankedRestaurants.filter((restaurant) => {
+                const restaurantCategory = restaurant.category;
+                return restaurantCategory === category;
+            }))
+        else
+            setCurrentRestaurants(unRankedRestaurants.filter((restaurant) => {
+                const restaurantCategory = restaurant.category;
+                return restaurantCategory === category;
+            }))
+    }, [category])
+
     return (
-        <motion.section className={styles.container} layout>
-            <RankedOrTryButtons option={option} setOption={setOption}/>
-            <Categories/>
-            <AddPlaceInput/>
-            <DndProvider backend={HTML5Backend}>
-                {currentRestaurants.map((restaurant, i) => {
-                    const key = `${restaurant.id} ${restaurant.rank}`;
-                    return (
-                        <Restaurant {...restaurant} key={key}/>
-                    )
-                })}
-                <DisplayDraggedItem/>
-            </DndProvider>
-        </motion.section>
+        <section className={styles.container}>
+            <LayoutGroup>
+                <RankedOrTryButtons option={option} setOption={setOption}/>
+                <Categories restaurants={currentRestaurants}/>
+                <AddPlaceInput/>
+
+                    <DndProvider backend={HTML5Backend}>
+                        <motion.section 
+                            className={styles.restaurants} layout>
+                            <AnimatePresence>
+                                {currentRestaurants.map((restaurant, i) => {
+                                    const key = `${restaurant.id} ${restaurant.rank}`;
+                                    return (
+                                        <Restaurant {...restaurant} key={key} index={i}/>
+                                    )
+                                })}         
+                            </AnimatePresence>                                           
+                        </motion.section>
+                        <Snapshot/>
+                    </DndProvider>
+            </LayoutGroup>
+        </section>
     )
 }
 

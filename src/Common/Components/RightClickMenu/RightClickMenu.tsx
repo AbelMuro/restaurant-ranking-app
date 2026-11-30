@@ -7,10 +7,11 @@ import * as styles from './styles.module.css';
 type Props = {
     children: ReactNode,
     restaurantId: string,
-    rank: number | null
+    rank: number | null,
+    index: number
 }
 
-function RightClickMenu({children, restaurantId, rank}: Props) {
+function RightClickMenu({children, restaurantId, rank, index}: Props) {
     const [openMenu, setOpenMenu] = useState<boolean>(false);
     const dispatch = useTypedDispatch();
     const restaurant = useTypedSelector<Restaurant>(state => {
@@ -19,6 +20,21 @@ function RightClickMenu({children, restaurantId, rank}: Props) {
         else
             return state.restaurant.unRankedRestaurants.filter(restaurant => restaurant.id === restaurantId)[0];
     })
+
+    const variants = {
+        hidden: {
+            opacity: 0,
+            x: -40
+        },
+        show: {
+            opacity: 1,
+            x: 0,
+            transition: {
+                delay: index * 0.3
+            }
+        },
+        exit: {opacity: 0}
+    }
 
     const handleRightClick = (e: MouseEvent) => {
         e.preventDefault();
@@ -48,7 +64,14 @@ function RightClickMenu({children, restaurantId, rank}: Props) {
 
 
     return (
-            <motion.section className={styles.container} onContextMenu={handleRightClick} layout>
+            <motion.section 
+                className={styles.container} 
+                onContextMenu={handleRightClick} 
+                layout
+                initial={'hidden'}
+                animate={'show'}
+                variants={variants}
+                >
                 {children}
                 {openMenu && 
                     <div className={styles.contextMenu}>

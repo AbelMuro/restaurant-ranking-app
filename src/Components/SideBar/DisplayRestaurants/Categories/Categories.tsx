@@ -1,16 +1,31 @@
 import React, {useState, useEffect} from 'react';
 import {useTypedSelector, useTypedDispatch} from '~/Store';
 import {motion} from 'framer-motion';
+import {Restaurants} from '~/Common/Types';
 import {ChangeTheme} from '~/Common/Functions';
 import * as styles from './styles.module.css';
 
-function Categories() {
+type Props = {
+    restaurants: Restaurants
+}
+
+function Categories({restaurants} : Props) {
     const [categories, setCategories] = useState<Array<string>>([]);
     const theme = useTypedSelector<string>(state => state.theme.theme);
-    const allRestaurants = useTypedSelector<Array<{latitude: number, longitude: number, name: string, city: string, country: string, category: string}>>(state => state.restaurant.allRestaurants)
-    const search = useTypedSelector<string>(state => state.search.search);
     const [category, setCategory] = useState<string>('All');
     const dispatch = useTypedDispatch();
+
+    const variants = {
+        hidden: {opacity: 0, x: 40},
+        show: (i : number) => ({
+            opacity: 1,
+            x: 0,
+            transition: {
+                delay: i * 0.3
+            }
+        }),
+        exit: {opacity: 0}
+    }
 
     const handleCategory = (category : string) => {
         setCategory(category);
@@ -24,40 +39,48 @@ function Categories() {
     }
 
     useEffect(() => {
-        let allCategories = allRestaurants.map((restaurant) => {
+        let allCategories = restaurants.map((restaurant) => {
             return restaurant.category;
         });
 
         allCategories = [...new Set(allCategories)];
         setCategories(allCategories);
 
-    }, [allRestaurants])
+    }, [restaurants])
 
     useEffect(() => {
         dispatch({type: 'UPDATE_CATEGORY', payload: {category}});
     }, [category])
 
     return(
-        <motion.section className={styles.container} layout>
+        <motion.section 
+            className={styles.container} 
+            layout>
             {categories.length !== 0 && 
-                <div 
+                <motion.div 
                     className={ChangeTheme(styles, 'category', theme)} 
                     onClick={() => handleCategory('All')}
                     style={handleStyledCategory('All')}
+                    initial={{opacity: 0, x: 40}}
+                    animate={{opacity: 1, x: 0}}
                     >
                     All
-                </div>}
+                </motion.div>}
 
             {
-                categories.map((category) => {
+                categories.map((category, i) => {
                     return (            
-                        <div 
+                        <motion.div 
                             className={ChangeTheme(styles, 'category', theme)} 
                             onClick={() => handleCategory(category)}
                             style={handleStyledCategory(category)}
+                            custom={i + 1}
+                            initial={'hidden'}
+                            animate={'show'}
+                            variants={variants}
                             >
                             {category}
-                        </div>
+                        </motion.div>
                     );
                 })
             }

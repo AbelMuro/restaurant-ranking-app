@@ -47,7 +47,7 @@ type ReArrangeAction = {
     }
 }
 
-const updateRestaurant = createAction<Coordinates>('UPDATE_RESTAURANT');
+const selectRestaurant = createAction<Coordinates>('SELECT_RESTAURANT');
 const updateTotal = createAction<TotalAction>('UPDATE_TOTAL');
 const updateUnrankedRestaurants = createAction<Restaurant>('UPDATE_UNRANKED_RESTAURANTS');
 const updateCategory = createAction<CategoryAction>('UPDATE_CATEGORY');
@@ -57,7 +57,7 @@ const deleteRankedRestaurant = createAction<RankAction>('DELETE_RANKED_RESTAURAN
 
 const restaurantReducer = createReducer(initialState, (builder) => {
     builder
-        .addCase(updateRestaurant, (state, action : PayloadAction<Coordinates>) => {
+        .addCase(selectRestaurant, (state, action : PayloadAction<Coordinates>) => {
             state.selectedRestaurant.latitude = action.payload.latitude;
             state.selectedRestaurant.longitude = action.payload.longitude;
         })
@@ -115,7 +115,6 @@ const restaurantReducer = createReducer(initialState, (builder) => {
             const restaurantToDeleteId = action.payload.id;
 
             const restaurants = state.rankedRestaurants.filter((restaurant) => restaurant.id !== restaurantToDeleteId);
-            console.log(restaurants);
             restaurants.forEach((restaurant, i) => {
                 restaurant.rank = i + 1;
             })

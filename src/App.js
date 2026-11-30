@@ -7,7 +7,7 @@ import HeaderBar from './Components/HeaderBar';
 import './styles.css';
 
 /* 
-    this is where i left off, i am trying to find a way to unmount the AddPlaceInput using event listeners
+    this is where i left off, i need to find a way to remove the visual bug that occurs when the AddPlaceInput component is mounted
 */
 
 function App() {

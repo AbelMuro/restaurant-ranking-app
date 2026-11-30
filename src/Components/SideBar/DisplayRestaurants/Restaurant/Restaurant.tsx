@@ -12,7 +12,11 @@ type Item = {
     rank: number
 }
 
-function Restaurants({id, latitude, longitude, name, city, country, category, rank} : Restaurant ) {
+interface Props extends Restaurant  {
+    index : number
+}
+
+function Restaurants({id, latitude, longitude, name, city, country, category, rank, index} : Props ) {
     const dispatch = useTypedDispatch();    
     const [{isDragging}, drag, preview] = useDrag({
         type: 'restaurant',
@@ -52,7 +56,7 @@ function Restaurants({id, latitude, longitude, name, city, country, category, ra
 
 
     const handleClick = () => {
-        dispatch({type: 'UPDATE_RESTAURANT', payload: {latitude, longitude}});
+        dispatch({type: 'SELECT_RESTAURANT', payload: {latitude, longitude}});
         dispatch({type: 'UPDATE_CENTER', payload: {latitude, longitude}});
     }
 
@@ -83,7 +87,7 @@ function Restaurants({id, latitude, longitude, name, city, country, category, ra
 
 
     return(
-        <RightClickMenu restaurantId={id} rank={rank}>
+        <RightClickMenu restaurantId={id} rank={rank} index={index}>
             <article 
                 className={styles.restaurant} 
                 onClick={handleClick}
