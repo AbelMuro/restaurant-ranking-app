@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React, {useEffect, useRef} from 'react';
 import {useDrag, useDrop} from 'react-dnd';
 import { getEmptyImage } from 'react-dnd-html5-backend';
 import {useTypedSelector, useTypedDispatch} from '~/Store';
@@ -12,12 +12,14 @@ type Item = {
     rank: number
 }
 
+
 interface Props extends Restaurant  {
     index : number
 }
 
 function Restaurants({id, latitude, longitude, name, city, country, category, rank, index} : Props ) {
-    const dispatch = useTypedDispatch();    
+    const dispatch = useTypedDispatch();  
+    const currentItemBeingHovered = useTypedSelector<string>(state => state.restaurant.currentItemBeingHovered); 
     const [{isDragging}, drag, preview] = useDrag({
         type: 'restaurant',
         item: () => ({
@@ -41,14 +43,21 @@ function Restaurants({id, latitude, longitude, name, city, country, category, ra
             const draggedItemId = draggedItem.id
             const currentItemId = id;
 
-            if(draggedItemId === currentItemId)
+            console.log(currentItemId, currentItemBeingHovered);
+
+            if(currentItemId === currentItemBeingHovered)
                 return;
 
             const draggedItemRank = draggedItem.rank;
             const currentItemRank = rank;
 
+            draggedItem.rank = rank;             
+            dispatch({type: 'UPDATE_ITEM_BEING_HOVERED', payload: {id: currentItemId}});
             dispatch({type: 'REARRANGE_RESTAURANTS', payload: {draggedItem: {id: draggedItemId, rank: draggedItemRank}, currentItem: {id: currentItemId, rank: currentItemRank}}});
-            draggedItem.rank = rank;
+    
+        },
+        drop: () => {
+            dispatch({type: 'UPDATE_ITEM_BEING_HOVERED', payload: {id: ''}});
         }
     });
     const theme = useTypedSelector<string>(state => state.theme.theme);
@@ -87,7 +96,7 @@ function Restaurants({id, latitude, longitude, name, city, country, category, ra
 
 
     return(
-        <RightClickMenu restaurantId={id} rank={rank} index={index}>
+        <RightClickMenu restaurantId={id} latitude={latitude} longitude={longitude} rank={rank} >
             <article 
                 className={styles.restaurant} 
                 onClick={handleClick}
@@ -111,9 +120,10 @@ function Restaurants({id, latitude, longitude, name, city, country, category, ra
                 <div className={ChangeTheme(styles, 'restaurant_currency', theme)}>
                     $$$$
                 </div>
-                {false && <p className={ChangeTheme(styles, 'restaurant_toppick', theme)}>
-                    Top Pick
-                </p>}
+                {false && 
+                    <p className={ChangeTheme(styles, 'restaurant_toppick', theme)}>
+                        Top Pick
+                    </p>}
             </article>            
         </RightClickMenu>
 

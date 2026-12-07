@@ -77,6 +77,7 @@ function Categories({restaurants} : Props) {
                             custom={i + 1}
                             initial={'hidden'}
                             animate={'show'}
+                            key={category}
                             variants={variants}
                             >
                             {category}

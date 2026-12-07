@@ -7,7 +7,7 @@ import HeaderBar from './Components/HeaderBar';
 import './styles.css';
 
 /* 
-    this is where i left off, i need to find a way to remove the visual bug that occurs when the AddPlaceInput component is mounted
+    this is where i left off, i need to finish the search feature and the refresh button feature
 */
 
 function App() {

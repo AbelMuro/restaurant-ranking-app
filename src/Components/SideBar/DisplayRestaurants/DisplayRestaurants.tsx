@@ -22,17 +22,6 @@ function DisplayRestaurants() {
     const skipFirstSearchRender = useRef<boolean>(true);
     const skipFirstCategoryRender = useRef<boolean>(true);
 
-    const variants = {
-        hidden: {opacity: 0.9},
-        show: {
-            opacity: 1,
-            transition: {
-                staggerChildren: 0.5
-            }
-        },
-        exit: {}
-    }
-
     useEffect(() => {
         if(option === 'ranked')
             setCurrentRestaurants(rankedRestaurants);      
@@ -83,24 +72,23 @@ function DisplayRestaurants() {
     return (
         <section className={styles.container}>
             <LayoutGroup>
-                <RankedOrTryButtons option={option} setOption={setOption}/>
-                <Categories restaurants={currentRestaurants}/>
-                <AddPlaceInput/>
-
+                <AnimatePresence>
+                    <RankedOrTryButtons option={option} setOption={setOption}/>
+                    <Categories restaurants={currentRestaurants}/>
+                    <AddPlaceInput/>
                     <DndProvider backend={HTML5Backend}>
-                        <motion.section 
-                            className={styles.restaurants} layout>
-                            <AnimatePresence>
+                        <motion.section className={styles.restaurants} layout>
                                 {currentRestaurants.map((restaurant, i) => {
-                                    const key = `${restaurant.id} ${restaurant.rank}`;
                                     return (
-                                        <Restaurant {...restaurant} key={key} index={i}/>
+                                        <motion.div layout key={restaurant.id} transition={{layout: {duration: 0.2}}}>
+                                            <Restaurant {...restaurant} index={i}/>
+                                        </motion.div>
                                     )
-                                })}         
-                            </AnimatePresence>                                           
+                                })}  
                         </motion.section>
                         <Snapshot/>
-                    </DndProvider>
+                    </DndProvider>                    
+                </AnimatePresence>
             </LayoutGroup>
         </section>
     )

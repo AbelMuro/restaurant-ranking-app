@@ -1,40 +1,18 @@
-import React, {ReactNode, MouseEvent, useState, useRef, useEffect} from 'react';
-import {motion} from 'framer-motion';
-import { Restaurant } from '~/Common/Types';
-import { useTypedDispatch, useTypedSelector } from '~/Store';
+import React, {ReactNode, MouseEvent, useState, useEffect} from 'react';
+import { useTypedDispatch } from '~/Store';
 import * as styles from './styles.module.css';
 
 type Props = {
     children: ReactNode,
     restaurantId: string,
+    longitude: number,
+    latitude: number,
     rank: number | null,
-    index: number
 }
 
-function RightClickMenu({children, restaurantId, rank, index}: Props) {
+function RightClickMenu({children, restaurantId, longitude, latitude, rank}: Props) {
     const [openMenu, setOpenMenu] = useState<boolean>(false);
     const dispatch = useTypedDispatch();
-    const restaurant = useTypedSelector<Restaurant>(state => {
-        if(rank)
-            return state.restaurant.rankedRestaurants.filter(restaurant => restaurant.id === restaurantId)[0];
-        else
-            return state.restaurant.unRankedRestaurants.filter(restaurant => restaurant.id === restaurantId)[0];
-    })
-
-    const variants = {
-        hidden: {
-            opacity: 0,
-            x: -40
-        },
-        show: {
-            opacity: 1,
-            x: 0,
-            transition: {
-                delay: index * 0.3
-            }
-        },
-        exit: {opacity: 0}
-    }
 
     const handleRightClick = (e: MouseEvent) => {
         e.preventDefault();
@@ -51,7 +29,7 @@ function RightClickMenu({children, restaurantId, rank, index}: Props) {
 
     const handleDelete = () => {
         dispatch({type: 'DELETE_RANKED_RESTAURANT', payload: {id: restaurantId}});
-        dispatch({type: 'DELETE_SAVED_MARKER', payload: {latitude: restaurant.latitude, longitude: restaurant.longitude}});
+        dispatch({type: 'DELETE_SAVED_MARKER', payload: {latitude, longitude}});
     }
 
     useEffect(() => {
@@ -64,19 +42,15 @@ function RightClickMenu({children, restaurantId, rank, index}: Props) {
 
 
     return (
-            <motion.section 
+            <section 
                 className={styles.container} 
                 onContextMenu={handleRightClick} 
-                layout
-                initial={'hidden'}
-                animate={'show'}
-                variants={variants}
                 >
                 {children}
                 {openMenu && 
                     <div className={styles.contextMenu}>
                         {
-                        restaurant.rank === null ? 
+                        rank === null ? 
                             <button className={styles.option} onClick={handleRestaurant}>
                                 Move to Ranked Restaurants?
                             </button> : 
@@ -86,7 +60,7 @@ function RightClickMenu({children, restaurantId, rank, index}: Props) {
                         }
                     </div>
                 }
-            </motion.section>    
+            </section>    
     )
 }
 

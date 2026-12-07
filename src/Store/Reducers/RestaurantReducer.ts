@@ -9,6 +9,7 @@ type InitialState = {
     selectedCategory: string
     total: number,
     ranked: number
+    currentItemBeingHovered: string
 }
 
 const initialState : InitialState = {
@@ -21,7 +22,8 @@ const initialState : InitialState = {
     rankedRestaurants: [],
     selectedCategory: 'All',
     total: 0,
-    ranked: 0
+    ranked: 0,
+    currentItemBeingHovered: '',
 }
 
 type TotalAction = {
@@ -54,6 +56,7 @@ const updateCategory = createAction<CategoryAction>('UPDATE_CATEGORY');
 const rankRestaurant = createAction<RankAction>('RANK_RESTAURANT');
 const reArrangeRestaurants = createAction<ReArrangeAction>('REARRANGE_RESTAURANTS');
 const deleteRankedRestaurant = createAction<RankAction>('DELETE_RANKED_RESTAURANT');
+const updateCurrentItemBeingHovered = createAction<RankAction>('UPDATE_ITEM_BEING_HOVERED');
 
 const restaurantReducer = createReducer(initialState, (builder) => {
     builder
@@ -119,6 +122,9 @@ const restaurantReducer = createReducer(initialState, (builder) => {
                 restaurant.rank = i + 1;
             })
             state.rankedRestaurants = restaurants;
+        })
+        .addCase(updateCurrentItemBeingHovered, (state, action: PayloadAction<RankAction>) => {
+            state.currentItemBeingHovered = action.payload.id;
         })
 });
 
