@@ -1,6 +1,6 @@
 import React, {useEffect, memo} from 'react';
 import {ChangeTheme} from '~/Common/Functions';
-import RestaurantLocation from './RestaurantLocation';
+import UserLocation from './UserLocation';
 import TotalRankedPlaces from './TotalRankedPlaces';
 import DisplayRestaurants from './DisplayRestaurants';
 import {useTypedSelector, useTypedDispatch} from '~/Store';
@@ -38,7 +38,7 @@ function SideBar() {
     return (
         <aside className={ChangeTheme(styles, 'container', theme)}>
             <section className={styles.misc}>
-                <RestaurantLocation/>
+                <UserLocation/>
                 <TotalRankedPlaces/>                
             </section>
             <h1 className={ChangeTheme(styles, 'title', theme)}>

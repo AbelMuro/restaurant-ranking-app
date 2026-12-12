@@ -20,10 +20,9 @@ function DisplayDraggedItem() {
     return (
         <div className={styles.container} style={{left: currentOffset?.x, top: currentOffset?.y}}>
             <article className={styles.restaurant}>
-                {rank !== null && 
-                    <p className={styles.restaurant_number}>
-                        <span >{rank}</span>
-                    </p>}
+                <p className={styles.restaurant_number}>
+                    <span >{rank}</span>
+                </p>
                 <div className={styles.restaurant_image}></div>
                 <h2 className={ChangeTheme(styles, 'restaurant_title', theme)}>
                     {name}

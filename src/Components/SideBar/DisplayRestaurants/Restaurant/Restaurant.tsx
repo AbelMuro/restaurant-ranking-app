@@ -2,7 +2,7 @@ import React, {useEffect, useRef} from 'react';
 import {useDrag, useDrop} from 'react-dnd';
 import { getEmptyImage } from 'react-dnd-html5-backend';
 import {useTypedSelector, useTypedDispatch} from '~/Store';
-import {Restaurant} from '~/Common/Types';
+import {Restaurant as RestaurantType} from '~/Common/Types';
 import RightClickMenu from '~/Common/Components/RightClickMenu';
 import {ChangeTheme} from '~/Common/Functions';
 import * as styles from './styles.module.css';
@@ -12,12 +12,11 @@ type Item = {
     rank: number
 }
 
+interface Props extends RestaurantType {
+    option: string
+};  
 
-interface Props extends Restaurant  {
-    index : number
-}
-
-function Restaurants({id, latitude, longitude, name, city, country, category, rank, index} : Props ) {
+function Restaurant({id, latitude, longitude, name, city, country, category, rank, option} : Props ) {
     const dispatch = useTypedDispatch();  
     const currentItemBeingHovered = useTypedSelector<string>(state => state.restaurant.currentItemBeingHovered); 
     const [{isDragging}, drag, preview] = useDrag({
@@ -26,7 +25,7 @@ function Restaurants({id, latitude, longitude, name, city, country, category, ra
             id, rank, latitude, longitude, name, city, country, category
         }),
         canDrag: () => {
-            return rank !== null;
+            return rank !== Infinity;
         },
         isDragging: (monitor) => {
             const itemBeingDragged = monitor.getItem();
@@ -42,8 +41,6 @@ function Restaurants({id, latitude, longitude, name, city, country, category, ra
         hover: (draggedItem) => {
             const draggedItemId = draggedItem.id
             const currentItemId = id;
-
-            console.log(currentItemId, currentItemBeingHovered);
 
             if(currentItemId === currentItemBeingHovered)
                 return;
@@ -70,7 +67,7 @@ function Restaurants({id, latitude, longitude, name, city, country, category, ra
     }
 
     const handleDescendingColor = () : Record<string, string> => {
-        return theme === 'light' ? {color: `hsl(0 0% calc(${rank} * 10%))`} : {color: `hsl(0 0% ${100 - (rank * 10)}%)`}
+        return theme === 'light' ? {color: `hsl(0 0% calc(${rank} * 10%))`} : {color: `hsl(0 0% ${100 - (rank * 3)}%)`}
     }
 
     const handleSelectedStyles = () : Record<string, string> => {
@@ -96,14 +93,14 @@ function Restaurants({id, latitude, longitude, name, city, country, category, ra
 
 
     return(
-        <RightClickMenu restaurantId={id} latitude={latitude} longitude={longitude} rank={rank} >
+        <RightClickMenu restaurantId={id} latitude={latitude} longitude={longitude} option={option} >
             <article 
                 className={styles.restaurant} 
                 onClick={handleClick}
                 style={isDragging ? {opacity: 0, ...handleSelectedStyles()} : {opacity: 1, ...handleSelectedStyles()}}
                 ref={(ref) => {drag(drop(ref))}}
                 >
-                {rank !== null && 
+                {option === 'ranked' && 
                     <p className={styles.restaurant_number} style={handleDescendingColor()}>
                         <span style={handleSelectedNumberStyles()}>{rank}</span>
                     </p>}
@@ -131,4 +128,4 @@ function Restaurants({id, latitude, longitude, name, city, country, category, ra
     
 }
 
-export default Restaurants;
+export default Restaurant;

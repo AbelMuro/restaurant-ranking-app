@@ -3,12 +3,9 @@ import {Restaurant, Restaurants, Coordinates} from '~/Common/Types';
 
 type InitialState = {
     selectedRestaurant: Coordinates,
-    allRestaurants: Restaurants,
     unRankedRestaurants: Restaurants,
     rankedRestaurants: Restaurants,
     selectedCategory: string
-    total: number,
-    ranked: number
     currentItemBeingHovered: string
 }
 
@@ -17,12 +14,9 @@ const initialState : InitialState = {
         latitude: 0,
         longitude: 0
     },
-    allRestaurants: [],
     unRankedRestaurants: [],
     rankedRestaurants: [],
     selectedCategory: 'All',
-    total: 0,
-    ranked: 0,
     currentItemBeingHovered: '',
 }
 
@@ -50,7 +44,6 @@ type ReArrangeAction = {
 }
 
 const selectRestaurant = createAction<Coordinates>('SELECT_RESTAURANT');
-const updateTotal = createAction<TotalAction>('UPDATE_TOTAL');
 const updateUnrankedRestaurants = createAction<Restaurant>('UPDATE_UNRANKED_RESTAURANTS');
 const updateCategory = createAction<CategoryAction>('UPDATE_CATEGORY');
 const rankRestaurant = createAction<RankAction>('RANK_RESTAURANT');
@@ -63,9 +56,6 @@ const restaurantReducer = createReducer(initialState, (builder) => {
         .addCase(selectRestaurant, (state, action : PayloadAction<Coordinates>) => {
             state.selectedRestaurant.latitude = action.payload.latitude;
             state.selectedRestaurant.longitude = action.payload.longitude;
-        })
-        .addCase(updateTotal, (state, action: PayloadAction<TotalAction>) => {
-            state.total = action.payload.total;
         })
         .addCase(updateUnrankedRestaurants, (state, action: PayloadAction<Restaurant>) => {
             state.unRankedRestaurants.push(action.payload);
@@ -98,13 +88,10 @@ const restaurantReducer = createReducer(initialState, (builder) => {
             if(currentItem.rank === draggedItem.rank) return;
 
             allRestaurants.forEach((restaurant) => {
-                if(restaurant.id === currentItem.id){
+                if(restaurant.id === currentItem.id)
                     restaurant.rank = draggedItem.rank;
-                }
-                    
-                else if(restaurant.id === draggedItem.id){
+                else if(restaurant.id === draggedItem.id)
                     restaurant.rank = currentItem.rank;
-                } 
             });
 
             allRestaurants.sort((a, b) => {
@@ -113,6 +100,12 @@ const restaurantReducer = createReducer(initialState, (builder) => {
                 else
                     return -1;
             });
+
+            allRestaurants.forEach((_, i) => {
+                allRestaurants[i].rank = i + 1;
+            });
+
+
         })
         .addCase(deleteRankedRestaurant, (state, action : PayloadAction<RankAction>) => {
             const restaurantToDeleteId = action.payload.id;

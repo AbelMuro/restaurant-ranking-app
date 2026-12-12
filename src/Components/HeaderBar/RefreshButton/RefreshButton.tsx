@@ -7,8 +7,12 @@ import * as styles from './styles.module.css';
 function RefreshButton() {
     const theme = useTypedSelector<string>(state => state.theme.theme); 
 
+    const handleRefresh = () => {
+        window.location.reload();
+    }
+
     return(
-        <button className={ChangeTheme(styles, 'refresh', theme)}>
+        <button className={ChangeTheme(styles, 'refresh', theme)} onClick={handleRefresh}>
             {
                 theme === 'dark' ? 
                     <img className={styles.refresh_icon} src={icons['lightRefresh']} /> : 

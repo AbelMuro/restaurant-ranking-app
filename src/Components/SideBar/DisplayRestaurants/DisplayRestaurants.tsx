@@ -40,11 +40,18 @@ function DisplayRestaurants() {
         if(!search) return setCurrentRestaurants([]);
 
         const lowerCaseSearch = search.toLowerCase();
-        setCurrentRestaurants(allRestaurants.current.filter((restaurant) => {
+        const filteredRestaurants = allRestaurants.current.filter((restaurant) => {
             const name = restaurant.name.toLowerCase();
             const city = restaurant.city.toLowerCase();
             return (name.startsWith(lowerCaseSearch) || city.startsWith(lowerCaseSearch))
-        }))
+        });
+
+        let reFilteredRestaurants : Restaurants = []
+
+        filteredRestaurants.forEach((restaurant, i) => {
+            reFilteredRestaurants.push({...restaurant, rank: Infinity});
+        });
+        setCurrentRestaurants(reFilteredRestaurants);
     }, [search])
 
     useEffect(() => {
@@ -78,10 +85,10 @@ function DisplayRestaurants() {
                     <AddPlaceInput/>
                     <DndProvider backend={HTML5Backend}>
                         <motion.section className={styles.restaurants} layout>
-                                {currentRestaurants.map((restaurant, i) => {
+                                {currentRestaurants.map((restaurant) => {
                                     return (
                                         <motion.div layout key={restaurant.id} transition={{layout: {duration: 0.2}}}>
-                                            <Restaurant {...restaurant} index={i}/>
+                                            <Restaurant {...restaurant} option={option}/>
                                         </motion.div>
                                     )
                                 })}  

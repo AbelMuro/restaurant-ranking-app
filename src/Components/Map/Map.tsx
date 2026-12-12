@@ -84,7 +84,7 @@ function Map() {
         const country = restaurant.country;
         const category = restaurant.category;
         const id = uuid();
-        const rank = null;
+        const rank = Infinity;
         dispatch({type: 'CREATE_SAVED_MARKER', payload: {latitude, longitude, name, city, country, category, rank, id}});
         dispatch({type: 'UPDATE_UNRANKED_RESTAURANTS', payload: {latitude, longitude, name, city, country, category, rank, id}});
         dispatch({type: 'CLEAR_TEMP_MARKERS'});
@@ -117,6 +117,7 @@ function Map() {
                 
                         return (
                             <Marker 
+                                key={`${latitude} ${longitude}`}
                                 position={[latitude, longitude]} 
                                 eventHandlers={{
                                     click: () => createSavedMarker({latitude, longitude, name, city, country, category: countrySynonym}),
@@ -124,7 +125,7 @@ function Map() {
                                 icon={new Icon({
                                     iconUrl: selectMarker('temp', latitude, longitude),
                                     iconSize: [38, 95],
-                                    iconAnchor: [22, 94],
+                                    iconAnchor: [0, 0],
                                     popupAnchor: [-3, -76],
                                     shadowSize: [68, 95],
                                     shadowAnchor: [22, 94]
@@ -157,6 +158,7 @@ function Map() {
 
                         return (
                             <Marker 
+                                key={`${latitude} ${longitude}`}
                                 position={[latitude, longitude]}
                                 eventHandlers={{
                                     click: () => handleSavedMarkerClick(latitude, longitude)
@@ -164,7 +166,7 @@ function Map() {
                                 icon={new Icon({
                                     iconUrl: selectMarker('saved', latitude, longitude),
                                     iconSize: [38, 95],
-                                    iconAnchor: [22, 94],
+                                    iconAnchor: [0, 0],
                                     popupAnchor: [-3, -76],
                                     shadowSize: [68, 95],
                                     shadowAnchor: [22, 94]

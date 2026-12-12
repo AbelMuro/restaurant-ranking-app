@@ -7,10 +7,10 @@ type Props = {
     restaurantId: string,
     longitude: number,
     latitude: number,
-    rank: number | null,
+    option: string,
 }
 
-function RightClickMenu({children, restaurantId, longitude, latitude, rank}: Props) {
+function RightClickMenu({children, restaurantId, longitude, latitude, option}: Props) {
     const [openMenu, setOpenMenu] = useState<boolean>(false);
     const dispatch = useTypedDispatch();
 
@@ -50,7 +50,7 @@ function RightClickMenu({children, restaurantId, longitude, latitude, rank}: Pro
                 {openMenu && 
                     <div className={styles.contextMenu}>
                         {
-                        rank === null ? 
+                        option !== 'ranked' ? 
                             <button className={styles.option} onClick={handleRestaurant}>
                                 Move to Ranked Restaurants?
                             </button> : 
