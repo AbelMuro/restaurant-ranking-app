@@ -49,7 +49,7 @@ function AddPlaceInput() {
             
 
         const fetchRequest = async () => {
-            const response = await fetch(`https://api.geoapify.com/v2/places?categories=catering.fast_food&filter=circle:${currentLocation.longitude},${currentLocation.latitude},10000&name=${deferredPlace}&apiKey=${process.env.apiKey}`, {
+            const response = await fetch(`https://api.geoapify.com/v2/places?categories=catering.fast_food&filter=circle:${currentLocation.longitude},${currentLocation.latitude},10000&name=${deferredPlace}&apiKey=${process.env.restaurants}`, {
                 method: 'GET'
             });
 
