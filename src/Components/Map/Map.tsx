@@ -1,7 +1,7 @@
 import React, {memo} from 'react';
 import {useRestaurants} from '~/Common/Hooks';
 import { useTypedSelector, useTypedDispatch } from '~/Store';
-import {Restaurant, Restaurants, Coordinates, Markers, Marker as MarkerType} from '~/Common/Types';
+import {Coordinates, Markers, Marker as MarkerType} from '~/Common/Types';
 import { MapContainer, TileLayer, Marker, Popup, Tooltip } from 'react-leaflet';
 import {v4 as uuid} from 'uuid';
 import ReCenterMap from './ReCenterMap';

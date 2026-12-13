@@ -1,4 +1,4 @@
-import React, {SetStateAction, useMemo, Dispatch} from 'react';
+import React, {SetStateAction, useEffect, Dispatch, useRef} from 'react';
 import {ChangeTheme} from '~/Common/Functions'
 import {Restaurants, Restaurant} from '~/Common/Types';
 import { useTypedSelector } from '~/Store';
@@ -14,6 +14,7 @@ function RankedOrTryButtons({option, setOption} : Props) {
     const theme = useTypedSelector<string>(state => state.theme.theme);
     const rankedRestaurants = useTypedSelector<Restaurants>(state => state.restaurant.rankedRestaurants);
     const unRankedRestaurants = useTypedSelector<Restaurants>(state => state.restaurant.unRankedRestaurants);
+    const skipFirstRender = useRef<boolean>(true);
 
     const handleOption = (option: string) => {
         setOption(option);
@@ -24,7 +25,17 @@ function RankedOrTryButtons({option, setOption} : Props) {
             return {fontWeight: 800}
         else
             return {};
-    }
+    };
+
+    useEffect(() => {
+        if(skipFirstRender.current){
+            skipFirstRender.current = false;
+            return;
+        };
+
+        setOption('want to try');
+
+    }, [unRankedRestaurants])
 
     return(
         <motion.div className={styles.container} layout>
