@@ -9,6 +9,7 @@ import Restaurant from './Restaurant';
 import {DndProvider} from 'react-dnd';
 import {HTML5Backend} from 'react-dnd-html5-backend';
 import Snapshot from './Snapshot';
+import DisplayEmptyMessage from './DisplayEmptyMessage';
 import * as styles from './styles.module.css';
 
 function DisplayRestaurants() {
@@ -85,13 +86,16 @@ function DisplayRestaurants() {
                     <AddPlaceInput/>
                     <DndProvider backend={HTML5Backend}>
                         <motion.section className={styles.restaurants} layout>
-                                {currentRestaurants.map((restaurant) => {
+                                {
+                                currentRestaurants.length !== 0 ? 
+                                    currentRestaurants.map((restaurant) => {
                                     return (
                                         <motion.div layout key={restaurant.id} transition={{layout: {duration: 0.2}}}>
                                             <Restaurant {...restaurant} option={option}/>
                                         </motion.div>
                                     )
-                                })}  
+                                }) : <DisplayEmptyMessage option={option}/>
+                            }  
                         </motion.section>
                         <Snapshot/>
                     </DndProvider>                    

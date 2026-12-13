@@ -1,0 +1,8 @@
+.message{
+    font-family: var(--preset-font-family-3);
+    font-size: var(--preset-text-font-size-1);
+    font-weight: var(--preset-text-font-weight-1);
+    line-height: var(--preset-text-line-height-1);
+    letter-spacing: var(--preset-text-letter-spacing-1);
+    text-align: center;
+}
