@@ -15,7 +15,7 @@ module.exports = {
             filename: 'index.html',           
             template: './src/index.html'      
         }),
-        new DotEnv()     
+        new DotEnv({systemvars: true})     
     ],
     devServer: {                             
         port: 3000,                           
