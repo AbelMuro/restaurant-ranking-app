@@ -1,0 +1,52 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 128 128"
+  fill="none"
+>
+  <!-- Circle Background -->
+  <circle
+    cx="64"
+    cy="64"
+    r="56"
+    fill="#F3F4F6"
+    stroke="#D1D5DB"
+    stroke-width="4"
+  />
+
+  <!-- Fork -->
+  <path
+    d="M47 34V54"
+    stroke="#4B5563"
+    stroke-width="4"
+    stroke-linecap="round"
+  />
+  <path
+    d="M41 34V48"
+    stroke="#4B5563"
+    stroke-width="4"
+    stroke-linecap="round"
+  />
+  <path
+    d="M53 34V48"
+    stroke="#4B5563"
+    stroke-width="4"
+    stroke-linecap="round"
+  />
+  <path
+    d="M47 54V92"
+    stroke="#4B5563"
+    stroke-width="6"
+    stroke-linecap="round"
+  />
+
+  <!-- Knife -->
+  <path
+    d="M78 34
+       C87 42 87 57 78 66
+       L78 92"
+    stroke="#4B5563"
+    stroke-width="6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

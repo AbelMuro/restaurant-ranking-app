@@ -19,6 +19,10 @@ function RightClickMenu({children, restaurantId, longitude, latitude, option}: P
         setOpenMenu(true);
     }
 
+    const handleVisit = () => {
+        
+    }
+
     const handleClick = (e: PointerEvent)=> {
         setOpenMenu(false);
     }
@@ -54,9 +58,15 @@ function RightClickMenu({children, restaurantId, longitude, latitude, option}: P
                             <button className={styles.option} onClick={handleRestaurant}>
                                 Move to Ranked Restaurants?
                             </button> : 
-                            <button className={styles.option} onClick={handleDelete}>
-                                Delete?
-                            </button>
+                            <>
+                                <button className={styles.option} onClick={handleVisit}>
+                                    Update times visited
+                                </button>
+                                <button className={styles.option} onClick={handleDelete}>
+                                    Delete?
+                                </button>                            
+                            </>
+
                         }
                     </div>
                 }

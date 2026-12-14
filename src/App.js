@@ -7,7 +7,8 @@ import HeaderBar from './Components/HeaderBar';
 import './styles.css';
 
 /* 
-    this is where i left off, i need to finish the search feature and the refresh button feature
+    this is where i left off, i need to create a dialog with a form and input that lets the user enter
+    the number of times they have visited the restaurant
 */
 
 function App() {

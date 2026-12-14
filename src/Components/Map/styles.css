@@ -1,0 +1,26 @@
+.marker_container{
+    position: relative;
+    width: 50px;
+    height: 50px;
+}
+
+.marker_number{
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: var(--fourth-layer);
+    font-family: var(--preset-font-family-3);
+    font-size: var(--preset-text-4-font-size);
+    font-weight: var(--preset-text-3-font-weight);
+    line-height: var(--preset-text-4-line-height);
+    letter-spacing: var(--preset-text-4-letter-spacing);
+    color: white;
+}
+
+.marker_container > img{
+    position: relative;
+    z-index: var(--third-layer);
+    width: 100%;
+    object-fit: contain;
+}

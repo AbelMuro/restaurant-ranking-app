@@ -1,6 +1,6 @@
 import React, {SetStateAction, useEffect, Dispatch, useRef} from 'react';
 import {ChangeTheme} from '~/Common/Functions'
-import {Restaurants, Restaurant} from '~/Common/Types';
+import {Restaurants, Coordinates} from '~/Common/Types';
 import { useTypedSelector } from '~/Store';
 import {motion} from 'framer-motion';
 import * as styles from './styles.module.css';
@@ -14,7 +14,8 @@ function RankedOrTryButtons({option, setOption} : Props) {
     const theme = useTypedSelector<string>(state => state.theme.theme);
     const rankedRestaurants = useTypedSelector<Restaurants>(state => state.restaurant.rankedRestaurants);
     const unRankedRestaurants = useTypedSelector<Restaurants>(state => state.restaurant.unRankedRestaurants);
-    const skipFirstRender = useRef<boolean>(true);
+    const selectedRestaurant = useTypedSelector<Coordinates>(state => state.restaurant.selectedRestaurant);
+    const skipFirstRenderOne = useRef<boolean>(true);
 
     const handleOption = (option: string) => {
         setOption(option);
@@ -28,14 +29,39 @@ function RankedOrTryButtons({option, setOption} : Props) {
     };
 
     useEffect(() => {
-        if(skipFirstRender.current){
-            skipFirstRender.current = false;
+        if(skipFirstRenderOne.current){
+            skipFirstRenderOne.current = false;
             return;
         };
-
         setOption('want to try');
 
-    }, [unRankedRestaurants])
+    }, [unRankedRestaurants]);
+
+
+    useEffect(() => {
+        if(!selectedRestaurant) return;
+
+        const isRanked = rankedRestaurants.some((restaurant) => {
+            if(restaurant.latitude === selectedRestaurant.latitude && restaurant.longitude === selectedRestaurant.longitude){
+                setOption('ranked');
+                return true;
+            }
+            else
+                return false        
+        });
+
+        if(isRanked) return;
+
+        unRankedRestaurants.some((restaurant) => {
+            if(restaurant.latitude === selectedRestaurant.latitude && restaurant.longitude === selectedRestaurant.longitude){
+                setOption('want to try');
+                return true;
+            }
+            else
+                return false 
+        })
+
+    }, [selectedRestaurant, unRankedRestaurants, rankedRestaurants])
 
     return(
         <motion.div className={styles.container} layout>

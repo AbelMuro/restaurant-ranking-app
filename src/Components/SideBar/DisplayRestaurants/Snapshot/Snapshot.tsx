@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTypedSelector } from '~/Store';
 import { ChangeTheme } from '~/Common/Functions';
+import RestaurantImage from '../Restaurant/RestaurantImage';
 import {useDragLayer} from 'react-dnd';
 import * as styles from './styles.module.css';
 
@@ -23,7 +24,7 @@ function DisplayDraggedItem() {
                 <p className={styles.restaurant_number}>
                     <span >{rank}</span>
                 </p>
-                <div className={styles.restaurant_image}></div>
+                <RestaurantImage name={name}/>
                 <h2 className={ChangeTheme(styles, 'restaurant_title', theme)}>
                     {name}
                 </h2>

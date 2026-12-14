@@ -1,4 +1,5 @@
-import React, {useEffect, useRef} from 'react';
+import React, {useEffect, useRef, memo} from 'react';
+import RestaurantImage from './RestaurantImage';
 import {useDrag, useDrop} from 'react-dnd';
 import { getEmptyImage } from 'react-dnd-html5-backend';
 import {useTypedSelector, useTypedDispatch} from '~/Store';
@@ -104,7 +105,7 @@ function Restaurant({id, latitude, longitude, name, city, country, category, ran
                     <p className={styles.restaurant_number} style={handleDescendingColor()}>
                         <span style={handleSelectedNumberStyles()}>{rank}</span>
                     </p>}
-                <div className={styles.restaurant_image}></div>
+                <RestaurantImage name={name}/> 
                 <h2 className={ChangeTheme(styles, 'restaurant_title', theme)}>
                     {name}
                 </h2>
@@ -128,4 +129,4 @@ function Restaurant({id, latitude, longitude, name, city, country, category, ran
     
 }
 
-export default Restaurant;
+export default memo(Restaurant);

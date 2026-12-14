@@ -1,7 +1,7 @@
 import React, {memo} from 'react';
 import {useRestaurants} from '~/Common/Hooks';
 import { useTypedSelector, useTypedDispatch } from '~/Store';
-import {Coordinates, Markers, Marker as MarkerType} from '~/Common/Types';
+import {Coordinates, Markers, Marker as MarkerType, Restaurants} from '~/Common/Types';
 import { MapContainer, TileLayer, Marker, Popup, Tooltip } from 'react-leaflet';
 import {v4 as uuid} from 'uuid';
 import ReCenterMap from './ReCenterMap';
@@ -9,6 +9,7 @@ import 'leaflet/dist/leaflet.css';
 import icons from './icons';
 import * as styles from './styles.module.css';
 import { Icon } from 'leaflet';
+import './styles.css';
 
 const countryToNationality : Record<string, string> = {
   "United States": "American",
@@ -73,8 +74,35 @@ function Map() {
     const tempMarkers = useTypedSelector<Markers>(state => state.map.markers.temp);
     const savedMarkers = useTypedSelector<Markers>(state => state.map.markers.saved);
     const selectedMarker = useTypedSelector<Coordinates>(state => state.restaurant.selectedRestaurant);
+    const rankedRestaurants = useTypedSelector<Restaurants>(state => state.restaurant.rankedRestaurants);
     const dispatch = useTypedDispatch();
     const [displayMarkers] = useRestaurants<Markers>(savedMarkers);    
+
+    const numberedMarker = (rank: Number | null, markerType: string, latitude: number, longitude: number) : ReturnType<typeof L.divIcon>=> {
+        return L.divIcon({
+            className: 'custom-marker',
+            html: `
+                <div class="marker_container">
+                    <span class="marker_number">
+                        ${rank ? rank : ''}
+                    </span>
+                    <img src="${selectMarker(markerType, latitude, longitude)}" alt="Marker that shows position on a map"/>
+                </div>
+            `,
+            iconAnchor: [0, 0],
+            popupAnchor: [10, 10],
+            shadowSize: [68, 95],
+            shadowAnchor: [22, 94]
+        })
+    }
+
+    const getRank = (latitude: number, longitude: number) : number | null => {
+        for(let i = 0; i < rankedRestaurants.length; i++){
+            if(latitude === rankedRestaurants[i].latitude && longitude === rankedRestaurants[i].longitude)
+                return rankedRestaurants[i].rank;
+        }
+        return null;
+    }
 
     const createSavedMarker = (restaurant: MarkerType) => {
         const latitude = restaurant.latitude;
@@ -124,14 +152,14 @@ function Map() {
                                 }}
                                 icon={new Icon({
                                     iconUrl: selectMarker('temp', latitude, longitude),
-                                    iconSize: [38, 95],
+                                    iconSize: [50, 50],
                                     iconAnchor: [0, 0],
                                     popupAnchor: [-3, -76],
                                     shadowSize: [68, 95],
                                     shadowAnchor: [22, 94]
                                 })}
                                 >
-                                <Tooltip direction={'top'} opacity={1} offset={[0, -60]}>
+                                <Tooltip direction={'top'} opacity={1} offset={[10, 0]}>
                                     <div className={styles.popup}>
                                         <p>
                                             Name: {name}
@@ -155,6 +183,7 @@ function Map() {
                         const name = marker.name;
                         const city = marker.city;
                         const country = marker.country;
+                        const rank = getRank(latitude, longitude);
 
                         return (
                             <Marker 
@@ -163,14 +192,7 @@ function Map() {
                                 eventHandlers={{
                                     click: () => handleSavedMarkerClick(latitude, longitude)
                                 }}
-                                icon={new Icon({
-                                    iconUrl: selectMarker('saved', latitude, longitude),
-                                    iconSize: [38, 95],
-                                    iconAnchor: [0, 0],
-                                    popupAnchor: [-3, -76],
-                                    shadowSize: [68, 95],
-                                    shadowAnchor: [22, 94]
-                                })}
+                                icon={numberedMarker(rank, rank ? 'saved' : 'wantToTry', latitude, longitude)}
                                 >
                                 <Popup>
                                     <div className={styles.popup}>
