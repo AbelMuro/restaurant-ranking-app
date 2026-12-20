@@ -10,6 +10,7 @@
     position: absolute;
     top: 50%;
     left: 30%;
+    z-index: var(--fourth-layer);
     background-color: var(--preset-color-grey-transparent);
     border: 1px solid var(--preset-color-grey-1);
     display: flex;
@@ -18,8 +19,10 @@
 }
 
 .option{
+    width: 100%;
     background-color: transparent;
     border: none;
+    text-align: left;
     padding: 5px;
     border-radius: 10px;
     font-family: var(--preset-font-family-3);

@@ -1,10 +1,11 @@
-import React, {useEffect, useRef, memo} from 'react';
+import React, {useEffect, useState, memo, createContext, Dispatch, SetStateAction} from 'react';
 import RestaurantImage from './RestaurantImage';
 import {useDrag, useDrop} from 'react-dnd';
 import { getEmptyImage } from 'react-dnd-html5-backend';
 import {useTypedSelector, useTypedDispatch} from '~/Store';
 import {Restaurant as RestaurantType} from '~/Common/Types';
 import RightClickMenu from '~/Common/Components/RightClickMenu';
+import UpdateTimesVisitedDialog from './UpdateTimesVisitedDialog';
 import {ChangeTheme} from '~/Common/Functions';
 import * as styles from './styles.module.css';
 
@@ -17,8 +18,11 @@ interface Props extends RestaurantType {
     option: string
 };  
 
-function Restaurant({id, latitude, longitude, name, city, country, category, rank, option} : Props ) {
+const OpenDialogContext = createContext('OpenDialogContext');
+
+function Restaurant({id, latitude, longitude, name, city, country, category, rank, visited, option} : Props ) {
     const dispatch = useTypedDispatch();  
+    const [openDialog, setOpenDialog] = useState<boolean>(false);
     const currentItemBeingHovered = useTypedSelector<string>(state => state.restaurant.currentItemBeingHovered); 
     const [{isDragging}, drag, preview] = useDrag({
         type: 'restaurant',
@@ -94,7 +98,7 @@ function Restaurant({id, latitude, longitude, name, city, country, category, ran
 
 
     return(
-        <RightClickMenu restaurantId={id} latitude={latitude} longitude={longitude} option={option} >
+        <RightClickMenu restaurantId={id} latitude={latitude} longitude={longitude} option={option} setOpenDialog={setOpenDialog as Dispatch<SetStateAction<boolean | CallableFunction>>}>
             <article 
                 className={styles.restaurant} 
                 onClick={handleClick}
@@ -113,7 +117,7 @@ function Restaurant({id, latitude, longitude, name, city, country, category, ran
                     {category}
                 </div>
                 <p className={ChangeTheme(styles, 'restaurant_city', theme)}>
-                    {city} - been {1}x
+                    {city} - been {visited}x
                 </p>
                 <div className={ChangeTheme(styles, 'restaurant_currency', theme)}>
                     $$$$
@@ -122,11 +126,12 @@ function Restaurant({id, latitude, longitude, name, city, country, category, ran
                     <p className={ChangeTheme(styles, 'restaurant_toppick', theme)}>
                         Top Pick
                     </p>}
-            </article>            
+            </article>      
+            <UpdateTimesVisitedDialog openDialog={openDialog} setOpenDialog={setOpenDialog} restaurantId={id}/>      
         </RightClickMenu>
-
     )
-    
 }
+
+export {OpenDialogContext};
 
 export default memo(Restaurant);

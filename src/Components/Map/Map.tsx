@@ -111,10 +111,11 @@ function Map() {
         const city = restaurant.city;
         const country = restaurant.country;
         const category = restaurant.category;
+        const visited = 0;
         const id = uuid();
         const rank = Infinity;
         dispatch({type: 'CREATE_SAVED_MARKER', payload: {latitude, longitude, name, city, country, category, rank, id}});
-        dispatch({type: 'UPDATE_UNRANKED_RESTAURANTS', payload: {latitude, longitude, name, city, country, category, rank, id}});
+        dispatch({type: 'UPDATE_UNRANKED_RESTAURANTS', payload: {latitude, longitude, name, city, country, category, rank, id, visited}});
         dispatch({type: 'CLEAR_TEMP_MARKERS'});
     }
 

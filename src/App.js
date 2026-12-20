@@ -7,8 +7,8 @@ import HeaderBar from './Components/HeaderBar';
 import './styles.css';
 
 /* 
-    this is where i left off, i need to create a dialog with a form and input that lets the user enter
-    the number of times they have visited the restaurant
+    this is where i left off, i need to update the arrows that appear for the <input type='number'>
+    with custom arrows in the <UpdateTimesVisitedDialog/> component
 */
 
 function App() {

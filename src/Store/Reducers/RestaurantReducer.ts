@@ -20,12 +20,13 @@ const initialState : InitialState = {
     currentItemBeingHovered: '',
 }
 
-type TotalAction = {
-    total: number
+type RestaurantAction = {
+    id: string
 }
 
-type RankAction = {
-    id: string
+type VisitedAction = {
+    id: string,
+    visited: number
 }
 
 type CategoryAction = {
@@ -46,10 +47,11 @@ type ReArrangeAction = {
 const selectRestaurant = createAction<Coordinates>('SELECT_RESTAURANT');
 const updateUnrankedRestaurants = createAction<Restaurant>('UPDATE_UNRANKED_RESTAURANTS');
 const updateCategory = createAction<CategoryAction>('UPDATE_CATEGORY');
-const rankRestaurant = createAction<RankAction>('RANK_RESTAURANT');
+const rankRestaurant = createAction<RestaurantAction>('RANK_RESTAURANT');
 const reArrangeRestaurants = createAction<ReArrangeAction>('REARRANGE_RESTAURANTS');
-const deleteRankedRestaurant = createAction<RankAction>('DELETE_RANKED_RESTAURANT');
-const updateCurrentItemBeingHovered = createAction<RankAction>('UPDATE_ITEM_BEING_HOVERED');
+const deleteRankedRestaurant = createAction<RestaurantAction>('DELETE_RANKED_RESTAURANT');
+const updateCurrentItemBeingHovered = createAction<RestaurantAction>('UPDATE_ITEM_BEING_HOVERED');
+const updateTimesVisited = createAction<VisitedAction>('UPDATE_TIMES_VISITED');
 
 const restaurantReducer = createReducer(initialState, (builder) => {
     builder
@@ -63,7 +65,7 @@ const restaurantReducer = createReducer(initialState, (builder) => {
         .addCase(updateCategory, (state, action: PayloadAction<CategoryAction>) => {
             state.selectedCategory = action.payload.category;
         })
-        .addCase(rankRestaurant, (state, action: PayloadAction<RankAction>) => {
+        .addCase(rankRestaurant, (state, action: PayloadAction<RestaurantAction>) => {
             const restaurantId = action.payload.id;
             const unRankedRestaurants = state.unRankedRestaurants;
             const rankedRestaurants = state.rankedRestaurants;
@@ -107,7 +109,7 @@ const restaurantReducer = createReducer(initialState, (builder) => {
 
 
         })
-        .addCase(deleteRankedRestaurant, (state, action : PayloadAction<RankAction>) => {
+        .addCase(deleteRankedRestaurant, (state, action : PayloadAction<RestaurantAction>) => {
             const restaurantToDeleteId = action.payload.id;
 
             const restaurants = state.rankedRestaurants.filter((restaurant) => restaurant.id !== restaurantToDeleteId);
@@ -116,8 +118,17 @@ const restaurantReducer = createReducer(initialState, (builder) => {
             })
             state.rankedRestaurants = restaurants;
         })
-        .addCase(updateCurrentItemBeingHovered, (state, action: PayloadAction<RankAction>) => {
+        .addCase(updateCurrentItemBeingHovered, (state, action: PayloadAction<RestaurantAction>) => {
             state.currentItemBeingHovered = action.payload.id;
+        })
+        .addCase(updateTimesVisited, (state, action: PayloadAction<VisitedAction>) => {
+            const id = action.payload.id;
+            const visited = action.payload.visited;
+            const rankedRestaurants = state.rankedRestaurants;
+            rankedRestaurants.forEach((restaurant, i) => {
+                if(restaurant.id === id)
+                    rankedRestaurants[i].visited = visited;
+            })
         })
 });
 

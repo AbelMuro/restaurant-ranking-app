@@ -7,6 +7,7 @@ export type Restaurant = {
     country: string, 
     category: string,
     rank: number,
+    visited: number
 };
 
 export type Restaurants = Array<Restaurant>;

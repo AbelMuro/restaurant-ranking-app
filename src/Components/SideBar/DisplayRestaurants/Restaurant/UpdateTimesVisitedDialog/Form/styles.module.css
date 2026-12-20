@@ -1,0 +1,91 @@
+.form{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.dialog_label{
+    font-family: var(--preset-font-family-2);
+    font-size: var(--preset-text-4-font-size);
+    font-weight: var(--preset-text-4-font-weight);
+    line-height: var(--preset-text-4-line-height);
+    letter-spacing: var(--preset-text-4-letter-spacing);
+    color: black;
+}
+
+.dialog_label.light{
+    color: black;
+}
+
+.dialog_label.dark{
+    color: white;
+}
+
+.dialog_input{
+    width: 100%;
+    height: 30px;
+    border-radius: 5px;
+    border: 1px solid;
+    padding-left: 15px;
+    font-family: var(--preset-font-family-2);
+    font-size: var(--preset-text-5-font-size);
+    font-weight: var(--preset-text-4-font-weight);
+    line-height: var(--preset-text-5-line-height);
+    letter-spacing: var(--preset-text-5-letter-spacing);
+}
+
+.dialog_input.light{
+    background-color: var(--preset-color-green-transparent-light);
+    border-color: var(--preset-color-grey-3);
+    color: var(--preset-color-grey-3);
+}
+
+.dialog_input.dark{
+    background-color: var(--preset-color-green-transparent-light);
+    border-color: var(--preset-color-grey-1);
+    color: white;
+}
+
+.dialog_input:focus{
+    border-width: 2px;
+    outline: none;
+}
+
+
+.dialog_submit{
+    width: 100%;
+    height: 40px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-family: var(--preset-font-family-2);
+    font-size: var(--preset-text-5-font-size);
+    font-weight: var(--preset-text-4-font-weight);
+    line-height: var(--preset-text-5-line-height);
+    letter-spacing: var(--preset-text-5-letter-spacing);
+    color: white;       
+}
+
+.dialog_submit.dark{
+    background-color: var(--preset-color-green-3);
+}
+
+.dialog_submit.dark:hover{
+    background-color: var(--preset-color-green-2);
+}
+
+.dialog_submit.dark:active{
+    background-color: var(--preset-color-green-1);
+}
+
+.dialog_submit.light{
+    background-color: var(--preset-color-green-1);
+}
+
+.dialog_submit.light:hover{
+    background-color: var(--preset-color-green-2);
+}
+
+.dialog_submit.light:active{
+    background-color: var(--preset-color-green-3);
+}

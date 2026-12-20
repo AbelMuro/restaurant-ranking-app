@@ -1,4 +1,4 @@
-import React, {ReactNode, MouseEvent, useState, useEffect} from 'react';
+import React, {ReactNode, MouseEvent, useState, useEffect, Dispatch, SetStateAction} from 'react';
 import { useTypedDispatch } from '~/Store';
 import * as styles from './styles.module.css';
 
@@ -8,9 +8,10 @@ type Props = {
     longitude: number,
     latitude: number,
     option: string,
+    setOpenDialog: Dispatch<SetStateAction<boolean | CallableFunction>>
 }
 
-function RightClickMenu({children, restaurantId, longitude, latitude, option}: Props) {
+function RightClickMenu({children, restaurantId, longitude, latitude, option, setOpenDialog}: Props) {
     const [openMenu, setOpenMenu] = useState<boolean>(false);
     const dispatch = useTypedDispatch();
 
@@ -20,7 +21,9 @@ function RightClickMenu({children, restaurantId, longitude, latitude, option}: P
     }
 
     const handleVisit = () => {
-        
+        setOpenDialog((open) => {
+            return !open;
+        })
     }
 
     const handleClick = (e: PointerEvent)=> {
