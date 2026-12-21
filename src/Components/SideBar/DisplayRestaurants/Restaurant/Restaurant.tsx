@@ -1,4 +1,5 @@
-import React, {useEffect, useState, memo, createContext, Dispatch, SetStateAction} from 'react';
+import React, {useEffect, useState, memo, Dispatch, SetStateAction} from 'react';
+import PriceLevel from './PriceLevel';
 import RestaurantImage from './RestaurantImage';
 import {useDrag, useDrop} from 'react-dnd';
 import { getEmptyImage } from 'react-dnd-html5-backend';
@@ -17,8 +18,6 @@ type Item = {
 interface Props extends RestaurantType {
     option: string
 };  
-
-const OpenDialogContext = createContext('OpenDialogContext');
 
 function Restaurant({id, latitude, longitude, name, city, country, category, rank, visited, option} : Props ) {
     const dispatch = useTypedDispatch();  
@@ -119,9 +118,7 @@ function Restaurant({id, latitude, longitude, name, city, country, category, ran
                 <p className={ChangeTheme(styles, 'restaurant_city', theme)}>
                     {city} - been {visited}x
                 </p>
-                <div className={ChangeTheme(styles, 'restaurant_currency', theme)}>
-                    $$$$
-                </div>
+                <PriceLevel/>
                 {false && 
                     <p className={ChangeTheme(styles, 'restaurant_toppick', theme)}>
                         Top Pick
@@ -131,7 +128,5 @@ function Restaurant({id, latitude, longitude, name, city, country, category, ran
         </RightClickMenu>
     )
 }
-
-export {OpenDialogContext};
 
 export default memo(Restaurant);

@@ -101,5 +101,6 @@
 @media(max-width: 450px){
     .dialog{
         width: 350px;
+        height: 260px;
     }
 }

@@ -7,8 +7,8 @@ import HeaderBar from './Components/HeaderBar';
 import './styles.css';
 
 /* 
-    this is where i left off, i need to update the arrows that appear for the <input type='number'>
-    with custom arrows in the <UpdateTimesVisitedDialog/> component
+    this is where i left off, i need to create a feature that measures the price from 1 to 5 (1 being cheap, and 5 being expensive)
+    i will need to get more information from the API that gets the restaurant data
 */
 
 function App() {

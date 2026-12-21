@@ -1,0 +1,17 @@
+.restaurant_currency{
+    grid-column: 5/6;
+    grid-row: 1/2;
+    font-family: var(--preset-font-family-1);
+    font-size: var(--preset-text-5-font-size);
+    font-weight: var(--preset-text-5-font-weight);
+    line-height: var(--preset-text-5-line-height);
+    letter-spacing: var(--preset-text-5-letter-spacing);
+}
+
+.restaurant_currency.light{
+    color: black;
+}
+
+.restaurant_currency.dark{
+    color: var(--preset-color-white-2);
+}
