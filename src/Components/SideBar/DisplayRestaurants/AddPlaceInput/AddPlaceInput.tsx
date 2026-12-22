@@ -56,6 +56,7 @@ function AddPlaceInput() {
             if(response.status === 200){
                 const result = await response.json();
                 result.features.forEach((feature : any) => {
+                    console.log(feature);
                     const properties = feature.properties;
                     const name = properties.brand || properties.name;
                     const city = properties.city;

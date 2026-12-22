@@ -6,6 +6,9 @@
     font-weight: var(--preset-text-5-font-weight);
     line-height: var(--preset-text-5-line-height);
     letter-spacing: var(--preset-text-5-letter-spacing);
+    display: flex;
+    align-items: center;
+    gap: 1px;
 }
 
 .restaurant_currency.light{
@@ -14,4 +17,28 @@
 
 .restaurant_currency.dark{
     color: var(--preset-color-white-2);
+}
+
+.dollar, .empty_dollar{
+    width: 15px;
+    height: 15px;
+    mask-size: 15px 15px;
+    mask-position: center;
+    mask-repeat: no-repeat;
+}
+
+.dollar{
+    mask-image: url('./icons/dollar.png');
+}
+
+.empty_dollar{
+    mask-image: url('./icons/empty-dollar.png');
+}
+
+.dollar.light, .empty_dollar.light{
+    background-color: black;
+}
+
+.dollar.dark, .empty_dollar.dark{
+    background-color: white;
 }
