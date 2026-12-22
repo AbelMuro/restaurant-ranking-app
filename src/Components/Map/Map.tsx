@@ -1,4 +1,4 @@
-import React, {memo} from 'react';
+import React, {memo, useEffect} from 'react';
 import {useRestaurants} from '~/Common/Hooks';
 import { useTypedSelector, useTypedDispatch } from '~/Store';
 import {Coordinates, Markers, Marker as MarkerType, Restaurants} from '~/Common/Types';
@@ -75,6 +75,7 @@ function Map() {
     const savedMarkers = useTypedSelector<Markers>(state => state.map.markers.saved);
     const selectedMarker = useTypedSelector<Coordinates>(state => state.restaurant.selectedRestaurant);
     const rankedRestaurants = useTypedSelector<Restaurants>(state => state.restaurant.rankedRestaurants);
+    const theme = useTypedSelector<string>(state => state.theme.theme);
     const dispatch = useTypedDispatch();
     const [displayMarkers] = useRestaurants<Markers>(savedMarkers);    
 
@@ -117,24 +118,24 @@ function Map() {
         dispatch({type: 'CREATE_SAVED_MARKER', payload: {latitude, longitude, name, city, country, category, rank, id}});
         dispatch({type: 'UPDATE_UNRANKED_RESTAURANTS', payload: {latitude, longitude, name, city, country, category, rank, id, visited}});
         dispatch({type: 'CLEAR_TEMP_MARKERS'});
-    }
+    };
 
     const handleSavedMarkerClick = (latitude: number, longitude: number) => {
         dispatch({type: 'SELECT_RESTAURANT', payload: {latitude, longitude}});
         dispatch({type: 'UPDATE_CENTER', payload: {latitude, longitude}});
-    }
+    };
 
     const selectMarker = (typeMarker: string, latitude: number, longitude: number) => {
         if(selectedMarker.latitude === latitude && selectedMarker.longitude === longitude)
             return icons['selectedMarker'];
         else
             return icons[`${typeMarker}Marker`];
-    }
- 
+    };
+
     return (
-        <>    
+        <section style={{filter: theme === 'dark' ? 'invert(100%)' : ''}} className={styles.section}>   
             <MapContainer className={styles.container} center={[latitude, longitude]} zoom={13}>
-                <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
+                <TileLayer url={'https://tile.openstreetmap.org/{z}/{x}/{y}.png'} />
                 {
                     tempMarkers.map((marker) => {
                         const latitude = marker.latitude;
@@ -213,9 +214,8 @@ function Map() {
                     })
                 }
                 <ReCenterMap latitude={latitude} longitude={longitude}/>
-            </MapContainer>        
-        </>
-
+            </MapContainer>  
+        </section>    
     )
 
 }
